@@ -6,7 +6,10 @@ export default function RootLayout() {
     <>
       <StatusBar style="auto" />
       <Stack>
-        <Stack.Screen name="index" options={{ title: 'Companion Test' }} />
+        <Stack.Screen name="index" options={{ title: 'MythOS' }} />
+        <Stack.Screen name="canon" options={{ title: 'Canon' }} />
+        <Stack.Screen name="desires" options={{ title: 'Desires' }} />
+        <Stack.Screen name="companion" options={{ title: 'Companion Test' }} />
       </Stack>
     </>
   );

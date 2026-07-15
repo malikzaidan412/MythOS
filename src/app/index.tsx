@@ -1,147 +1,46 @@
-import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ResponseCard } from '@/components/ResponseCard';
-import { supabase } from '@/lib/supabase';
+const LINKS = [
+  { href: '/canon', label: 'Canon', hint: 'Input — events, scenes, memories' },
+  { href: '/desires', label: 'Desires', hint: 'Output — trajectories & bonds' },
+  { href: '/companion', label: 'Companion Test', hint: 'Phase 1 OpenAI round-trip' },
+] as const;
 
-const DEFAULT_MESSAGE = 'Say hello from MythOS.';
-
-// Shape returned by the `companion-test` Edge Function on success.
-type CompanionResponse = {
-  reply: string;
-};
-
-export default function CompanionTestScreen() {
-  const [message, setMessage] = useState(DEFAULT_MESSAGE);
-  const [reply, setReply] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const canSend = message.trim().length > 0 && !loading;
-
-  async function handleSend() {
-    if (!canSend) {
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    setReply(null);
-
-    try {
-      const { data, error: fnError } = await supabase.functions.invoke<CompanionResponse>(
-        'companion-test',
-        { body: { message: message.trim() } }
-      );
-
-      if (fnError) {
-        throw fnError;
-      }
-
-      if (!data?.reply) {
-        throw new Error('The function returned an unexpected response.');
-      }
-
-      setReply(data.reply);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
+export default function Home() {
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <View style={styles.container}>
-          <Text style={styles.heading}>Companion Test</Text>
-          <Text style={styles.subheading}>
-            Sends your message through a Supabase Edge Function to OpenAI and shows the reply.
-          </Text>
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <View style={styles.container}>
+        <Text style={styles.title}>MythOS</Text>
+        <Text style={styles.subtitle}>Dev console</Text>
 
-          <TextInput
-            style={styles.input}
-            value={message}
-            onChangeText={setMessage}
-            placeholder="Type a message…"
-            placeholderTextColor="#98a2b3"
-            multiline
-            editable={!loading}
-          />
-
-          <Pressable
-            style={[styles.button, !canSend && styles.buttonDisabled]}
-            onPress={handleSend}
-            disabled={!canSend}
-          >
-            <Text style={styles.buttonText}>{loading ? 'Sending…' : 'Send'}</Text>
-          </Pressable>
-
-          <ResponseCard loading={loading} error={error} reply={reply} />
-        </View>
-      </KeyboardAvoidingView>
+        {LINKS.map((l) => (
+          <Link key={l.href} href={l.href} asChild>
+            <Pressable style={styles.card}>
+              <Text style={styles.cardLabel}>{l.label}</Text>
+              <Text style={styles.cardHint}>{l.hint}</Text>
+            </Pressable>
+          </Link>
+        ))}
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#ffffff',
-  },
-  flex: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-    padding: 20,
-    gap: 16,
-  },
-  heading: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#101828',
-  },
-  subheading: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#667085',
-  },
-  input: {
-    minHeight: 88,
+  safe: { flex: 1, backgroundColor: '#ffffff' },
+  container: { flex: 1, padding: 20, gap: 12 },
+  title: { fontSize: 28, fontWeight: '800', color: '#101828' },
+  subtitle: { fontSize: 14, color: '#667085', marginBottom: 8 },
+  card: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#d0d5dd',
-    padding: 14,
-    fontSize: 16,
-    color: '#101828',
-    textAlignVertical: 'top',
-    backgroundColor: '#ffffff',
+    borderColor: '#eaecf0',
+    backgroundColor: '#f9fafb',
+    padding: 16,
+    gap: 4,
   },
-  button: {
-    backgroundColor: '#208AEF',
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  buttonDisabled: {
-    backgroundColor: '#a4c9f2',
-  },
-  buttonText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
+  cardLabel: { fontSize: 17, fontWeight: '700', color: '#101828' },
+  cardHint: { fontSize: 13, color: '#667085' },
 });
