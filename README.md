@@ -1,56 +1,121 @@
-# Welcome to your Expo app 👋
+# MythOS
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mobile app foundation for **MythOS**. Phase 1 proves one end-to-end flow works:
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+iPhone app → Supabase Edge Function → OpenAI API → response back to iPhone app
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Built with React Native, Expo (SDK 57), TypeScript, Expo Router, Supabase Edge
+Functions, and the OpenAI API. iOS-first: develop on PC, build onto an iPhone
+from a Mac.
 
-### Other setup steps
+See [`docs/tech-stack.md`](docs/tech-stack.md) for the stack rationale and
+[`docs/setup-notes.md`](docs/setup-notes.md) for deeper, machine-specific notes.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Project structure
 
-## Learn more
+This project uses **Expo Router**, so `src/app/` is the file-based routes
+folder. All application code lives under `src/`:
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+src/
+  app/
+    _layout.tsx          # Root Stack navigator
+    index.tsx            # Companion Test screen
+  components/
+    ResponseCard.tsx     # Reply / loading / error display
+  lib/
+    supabase.ts          # Supabase client (EXPO_PUBLIC_* env vars)
+supabase/
+  functions/
+    companion-test/
+      index.ts           # Deno Edge Function → OpenAI
+docs/                    # tech-stack.md, setup-notes.md
+.env.example             # Client env template
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 1. Install dependencies
 
-## Join the community
+```bash
+npm install
+```
 
-Join our community of developers creating universal apps.
+> On Windows, if `node`/`npm` aren't recognised, Node is installed at
+> `C:\Program Files\nodejs` — add it to your PATH.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 2. Configure environment variables
+
+Copy the template and fill in your Supabase values (Project Settings → API):
+
+```bash
+cp .env.example .env
+```
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=<your-anon-public-key>
+```
+
+The OpenAI key is **not** stored here — it lives server-side as a Supabase
+Edge Function secret (see step 4).
+
+## 3. Run the app
+
+```bash
+npx expo start
+```
+
+Scan the QR code with **Expo Go** on your iPhone (fine for early testing), or
+press `i` / `a` for a simulator/emulator. The **Companion Test** screen has a
+text input, a send button, a loading state, and a response area.
+
+## 4. Deploy & test the Edge Function
+
+Requires the [Supabase CLI](https://supabase.com/docs/guides/cli).
+
+```bash
+# One-time
+supabase login
+supabase link --project-ref <your-project-ref>
+
+# Store the OpenAI key server-side (never in the app bundle)
+supabase secrets set OPENAI_API_KEY=sk-...
+# Optional — defaults to gpt-4o in code:
+supabase secrets set OPENAI_MODEL=gpt-4o
+
+# Deploy
+supabase functions deploy companion-test
+```
+
+Test it directly with `curl`:
+
+```bash
+curl -i -X POST \
+  "https://<your-project-ref>.supabase.co/functions/v1/companion-test" \
+  -H "Authorization: Bearer <EXPO_PUBLIC_SUPABASE_ANON_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Say hello from MythOS."}'
+```
+
+Expected response:
+
+```json
+{ "reply": "Hello from MythOS." }
+```
+
+## 5. Prepare for iOS device installation (on a Mac)
+
+The native `ios/` folder is git-ignored and generated on demand. On a Mac with
+Xcode:
+
+```bash
+npm install
+# (copy your .env values over — they are not in git)
+npx expo prebuild
+npx expo run:ios --device
+```
+
+## Contract
+
+Request body: `{ "message": string }` · Response body: `{ "reply": string }`
