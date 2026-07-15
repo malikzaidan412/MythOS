@@ -46,7 +46,7 @@ npm install
 
 ## 2. Configure environment variables
 
-Copy the template and fill in your Supabase values (Project Settings → API):
+Copy the template and fill in your Supabase values (Project Settings → API Keys):
 
 ```bash
 cp .env.example .env
@@ -54,8 +54,12 @@ cp .env.example .env
 
 ```
 EXPO_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=<your-anon-public-key>
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
+
+Use the modern **Publishable** key (`sb_publishable_…`), the successor to the
+legacy `anon` key. It is client-safe (database access is gated by RLS). The
+**Secret** key (`sb_secret_…`) is server-only and must never go in the app.
 
 The OpenAI key is **not** stored here — it lives server-side as a Supabase
 Edge Function secret (see step 4).
@@ -84,8 +88,9 @@ supabase secrets set OPENAI_API_KEY=sk-...
 # Optional — defaults to gpt-4o in code:
 supabase secrets set OPENAI_MODEL=gpt-4o
 
-# Deploy
-supabase functions deploy companion-test
+# Deploy (JWT verification off — the new publishable key isn't a JWT;
+# the API gateway still requires a valid publishable key to reach it)
+supabase functions deploy companion-test --no-verify-jwt
 ```
 
 Test it directly with `curl`:
@@ -93,7 +98,7 @@ Test it directly with `curl`:
 ```bash
 curl -i -X POST \
   "https://<your-project-ref>.supabase.co/functions/v1/companion-test" \
-  -H "Authorization: Bearer <EXPO_PUBLIC_SUPABASE_ANON_KEY>" \
+  -H "apikey: <your sb_publishable_ key>" \
   -H "Content-Type: application/json" \
   -d '{"message":"Say hello from MythOS."}'
 ```

@@ -7,21 +7,24 @@ import 'react-native-url-polyfill/auto';
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// Supabase's modern publishable key (sb_publishable_...). Safe to ship in the
+// client; database access is still gated by Row Level Security.
+const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
+if (!supabaseUrl || !supabasePublishableKey) {
   // Surfaced early and loudly so a missing/typo'd .env is obvious during the
   // stack-proving phase rather than failing deep inside a network call.
   console.warn(
-    '[supabase] Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_ANON_KEY. ' +
+    '[supabase] Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. ' +
       'Copy .env.example to .env and fill in your project values.'
   );
 }
 
-export const supabase = createClient(supabaseUrl ?? '', supabaseAnonKey ?? '', {
+export const supabase = createClient(supabaseUrl ?? '', supabasePublishableKey ?? '', {
   auth: {
-    // This test app has no login flow; it calls an Edge Function with the anon
-    // key. Disabling session persistence avoids pulling in AsyncStorage.
+    // This test app has no login flow; it calls an Edge Function with the
+    // publishable key. Disabling session persistence avoids pulling in
+    // AsyncStorage.
     persistSession: false,
     autoRefreshToken: false,
     detectSessionInUrl: false,

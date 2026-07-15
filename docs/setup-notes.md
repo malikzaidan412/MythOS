@@ -51,9 +51,11 @@ The `@/` import alias maps to `src/` (see `tsconfig.json`), so
    ```bash
    cp .env.example .env
    ```
-2. Fill in from Supabase → Project Settings → API:
+2. Fill in from Supabase → Project Settings → API Keys:
    - `EXPO_PUBLIC_SUPABASE_URL` — the Project URL.
-   - `EXPO_PUBLIC_SUPABASE_ANON_KEY` — the `anon` public key.
+   - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — the **Publishable** key
+     (`sb_publishable_…`), the modern successor to the legacy `anon` key. The
+     **Secret** key (`sb_secret_…`) is server-only — never put it in the app.
 3. `.env` is git-ignored. Only `.env.example` is committed.
 4. `EXPO_PUBLIC_`-prefixed variables are inlined into the app bundle at build
    time. Restart `expo start` after changing them.
@@ -83,15 +85,20 @@ supabase secrets set OPENAI_MODEL=gpt-4o
 ### Deploy
 
 ```bash
-supabase functions deploy companion-test
+supabase functions deploy companion-test --no-verify-jwt
 ```
+
+`--no-verify-jwt` is used because the modern publishable key (`sb_publishable_…`)
+is **not** a JWT, so the default `verify_jwt` check would reject it. The API
+gateway still requires a valid publishable key (`apikey` header) to reach the
+function, so the endpoint is not open.
 
 ### Test the function directly (without the app)
 
 ```bash
 curl -i -X POST \
   "https://<your-project-ref>.supabase.co/functions/v1/companion-test" \
-  -H "Authorization: Bearer <EXPO_PUBLIC_SUPABASE_ANON_KEY>" \
+  -H "apikey: <your sb_publishable_ key>" \
   -H "Content-Type: application/json" \
   -d '{"message":"Say hello from MythOS."}'
 ```
@@ -100,9 +107,10 @@ Expected: `{"reply":"..."}`.
 
 ### Notes on auth
 
-The app calls the function with `supabase.functions.invoke`, which automatically
-sends the `anon` key as a Bearer token. That satisfies the default
-`verify_jwt` check, so no extra configuration is required for Phase 1.
+The app calls the function with `supabase.functions.invoke`, which sends the
+publishable key. The function is deployed with `--no-verify-jwt` (see above).
+Once real user authentication is added in a later phase, re-enable JWT
+verification and pass the user's access token instead.
 
 ### Local run (optional)
 
