@@ -6,7 +6,7 @@ Mobile app foundation for **MythOS**. Phase 1 proves one end-to-end flow works:
 iPhone app → Supabase Edge Function → OpenAI API → response back to iPhone app
 ```
 
-Built with React Native, Expo (SDK 57), TypeScript, Expo Router, Supabase Edge
+Built with React Native, Expo (SDK 54), TypeScript, Expo Router, Supabase Edge
 Functions, and the OpenAI API. iOS-first: develop on PC, build onto an iPhone
 from a Mac.
 

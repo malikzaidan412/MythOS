@@ -14,7 +14,7 @@ iPhone app → Supabase Edge Function → OpenAI API → response back to iPhone
 
 | Layer | Technology | Notes |
 | --- | --- | --- |
-| Mobile app | **React Native + Expo (SDK 57)** | iOS-first. Managed workflow; native folders generated on demand via `expo prebuild`. |
+| Mobile app | **React Native 0.81 + Expo (SDK 54)** | iOS-first. Managed workflow; native folders generated on demand via `expo prebuild`. SDK 54 is pinned so the app runs in the current iOS **Expo Go** (see note below). |
 | Language | **TypeScript** | `strict` mode enabled. |
 | Navigation | **Expo Router** | File-based routing under `src/app`. Phase 1 has a single route. |
 | Backend/API glue | **Supabase Edge Functions** | Deno runtime. Keeps the OpenAI key server-side. |
@@ -31,6 +31,17 @@ iPhone app → Supabase Edge Function → OpenAI API → response back to iPhone
   OpenAI key inside the app bundle. The key is stored as a server-side secret.
 - **TypeScript** end-to-end (app + function) keeps the contract between client
   and server explicit.
+
+## Why Expo SDK 54 (not the newest)
+
+Expo Go runs exactly **one** SDK at a time, and the version the iOS App Store
+serves is capped by the device's iOS version. As of setup, the newest iOS Expo
+Go available was **SDK 54** (SDK 55's Expo Go was still awaiting App Store
+release). `create-expo-app` scaffolds the latest SDK (57), which Expo Go can't
+run — so the project is pinned to **SDK 54** to allow on-device testing in Expo
+Go today. This only affects Expo Go; the later Mac-based device build
+(`expo prebuild` / `run:ios`) is SDK-agnostic. Bump the SDK later once a matching
+Expo Go is installable.
 
 ## Cross-platform development model
 
