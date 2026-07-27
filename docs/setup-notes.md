@@ -1,137 +1,52 @@
-# MythOS — Setup Notes
+# MythOS Setup Notes
 
-Practical, machine-specific notes that complement the [README](../README.md).
+## Development Model
 
-## Project structure
+Use Expo Go first. The project is pinned to Expo SDK 54 because newer Expo Go
+versions were not working for the target iPhone during setup.
 
-Because this project uses **Expo Router**, the `app/` folder is reserved for
-file-based routes. The original brief nested `lib/` and `screens/` inside
-`app/`; that is not compatible with Expo Router, so the idiomatic Expo layout is
-used instead — all application source lives under `src/`:
-
-```
-MythOS/
-  src/
-    app/
-      _layout.tsx          # Root Stack navigator
-      index.tsx            # Companion Test screen (the one route)
-    components/
-      ResponseCard.tsx     # Reusable reply/loading/error display
-    lib/
-      supabase.ts          # Supabase client (reads EXPO_PUBLIC_* env vars)
-  supabase/
-    functions/
-      companion-test/
-        index.ts           # Deno Edge Function → OpenAI
-  docs/
-    tech-stack.md
-    setup-notes.md
-  assets/                  # App icons / splash (Expo default)
-  .env.example
-  app.json
-  tsconfig.json
-  package.json
-  README.md
-```
-
-The `@/` import alias maps to `src/` (see `tsconfig.json`), so
-`@/lib/supabase` resolves to `src/lib/supabase.ts`.
-
-## Windows / PC notes
-
-- Node was found at `C:\Program Files\nodejs`. If `node`/`npm`/`npx` are not
-  recognised in your terminal, add that folder to your PATH (System Properties →
-  Environment Variables), or use the full path.
-- You **cannot** build the native iOS app on Windows. Use **Expo Go** for
-  testing on PC, and do the device build on a Mac (see below).
-
-## Environment variables
-
-1. Copy the example file:
-   ```bash
-   cp .env.example .env
-   ```
-2. Fill in from Supabase → Project Settings → API Keys:
-   - `EXPO_PUBLIC_SUPABASE_URL` — the Project URL.
-   - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — the **Publishable** key
-     (`sb_publishable_…`), the modern successor to the legacy `anon` key. The
-     **Secret** key (`sb_secret_…`) is server-only — never put it in the app.
-3. `.env` is git-ignored. Only `.env.example` is committed.
-4. `EXPO_PUBLIC_`-prefixed variables are inlined into the app bundle at build
-   time. Restart `expo start` after changing them.
-
-## Supabase Edge Function
-
-The OpenAI key is **never** in the app. It is a server-side secret.
-
-### One-time setup
-
-1. Install the Supabase CLI: <https://supabase.com/docs/guides/cli>
-   (e.g. `npm install -g supabase`, `scoop install supabase`, or `brew install supabase/tap/supabase`).
-2. Log in and link to your project:
-   ```bash
-   supabase login
-   supabase link --project-ref <your-project-ref>
-   ```
-
-### Set secrets
+On Windows, PowerShell may block `npm.ps1`. Use the command shim instead:
 
 ```bash
-supabase secrets set OPENAI_API_KEY=sk-...
-# Optional — defaults to gpt-4o in code if omitted:
-supabase secrets set OPENAI_MODEL=gpt-4o
+npm.cmd run start
+npm.cmd run lint
 ```
 
-### Deploy
+## Environment
 
-```bash
-supabase functions deploy companion-test --no-verify-jwt
+The app reads Supabase values from `.env`:
+
+```txt
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 ```
 
-`--no-verify-jwt` is used because the modern publishable key (`sb_publishable_…`)
-is **not** a JWT, so the default `verify_jwt` check would reject it. The API
-gateway still requires a valid publishable key (`apikey` header) to reach the
-function, so the endpoint is not open.
+Restart Expo after changing environment variables.
 
-### Test the function directly (without the app)
+## Database
 
-```bash
-curl -i -X POST \
-  "https://<your-project-ref>.supabase.co/functions/v1/companion-test" \
-  -H "apikey: <your sb_publishable_ key>" \
-  -H "Content-Type: application/json" \
-  -d '{"message":"Say hello from MythOS."}'
+The current schema is intentionally bare:
+
+- `profiles`
+- `arcs`
+- `scenes`
+
+The fixed dev user is:
+
+```txt
+00000000-0000-0000-0000-000000000001
 ```
 
-Expected: `{"reply":"..."}`.
+RLS is disabled for prototype speed. Add auth, RLS policies, and safer API
+boundaries before real users or public data.
 
-### Notes on auth
+## Product Shape
 
-The app calls the function with `supabase.functions.invoke`, which sends the
-publishable key. The function is deployed with `--no-verify-jwt` (see above).
-Once real user authentication is added in a later phase, re-enable JWT
-verification and pass the user's access token instead.
+Workbench edits the data. Platform displays the same data.
 
-### Local run (optional)
-
-Running the function locally requires Docker Desktop:
-
-```bash
-supabase start
-supabase functions serve companion-test --env-file ./supabase/.env.local
+```txt
+Arc
+  -> Canon
+      -> child Arcs OR Scenes
+  -> Narrative
 ```
-
-Create `supabase/.env.local` with `OPENAI_API_KEY=...` for local runs. This
-file is git-ignored via the `.env` rule pattern — keep it out of commits.
-
-## iOS device build (on a Mac)
-
-1. Pull the repo on the Mac and install dependencies (`npm install`).
-2. Copy your `.env` values across (they are not in git).
-3. Generate native projects and run on a connected iPhone:
-   ```bash
-   npx expo prebuild
-   npx expo run:ios --device
-   ```
-   Requires Xcode and an Apple developer signing setup. The `ios/` folder is
-   git-ignored and regenerated by `prebuild`.
