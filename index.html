@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f5f0">
+<meta name="theme-color" content="#f5f7fb">
 <title>MythOS · Collective Authorship</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,14 +11,15 @@
 <style>
   :root {
     color-scheme: light;
-    --paper: #f7f5f0;
-    --surface: #fffefa;
-    --ink: #231c24;
-    --muted: #655d64;
-    --line: #e4ded9;
-    --plum: #442b47;
-    --tint: #eee5ef;
-    --orange: #e5a17c;
+    --paper: #f5f7fb;
+    --surface: #ffffff;
+    --ink: #142343;
+    --muted: #52627d;
+    --line: #dce4f1;
+    --blue: #163675;
+    --tint: #e6eefc;
+    --gold: #efc35b;
+    --gold-light: #f8e9b9;
     --serif: "Instrument Serif", Georgia, serif;
     --sans: "DM Sans", system-ui, sans-serif;
     --radius: 18px;
@@ -29,7 +30,7 @@
   button, a { -webkit-tap-highlight-color: transparent; }
   button { color: inherit; cursor: pointer; }
   a { color: inherit; text-decoration: none; }
-  :focus-visible { outline: 2px solid #865084; outline-offset: 4px; }
+  :focus-visible { outline: 2px solid #3162b2; outline-offset: 4px; }
   h1, h2, h3, p { margin: 0; }
   h1, h2, h3 { line-height: 1.03; }
   img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -43,19 +44,19 @@
   .shell { max-width: 1600px; margin: auto; display: grid; grid-template-columns: 236px minmax(0, 1fr); }
   .rail { position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 34px 22px 22px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 32px; }
   .brand { display: inline-flex; align-items: center; gap: 10px; width: fit-content; font: 2.15rem/.95 var(--serif); letter-spacing: -.04em; }
-  .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; color: var(--paper); background: var(--plum); border-radius: 12px; font: 1.6rem/1 Georgia, serif; }
+  .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; color: var(--gold); background: var(--blue); border-radius: 12px; font: 1.6rem/1 Georgia, serif; }
   .brand-caption { display: block; margin-top: 9px; font-size: .79rem; color: var(--muted); }
   .nav { display: grid; gap: 4px; }
   .nav a, .nav button { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 9px 12px; border: 0; background: transparent; border-radius: 11px; text-align: left; font-weight: 600; }
-  .nav a:hover, .nav button:hover, .quiet:hover { background: #efeae6; }
-  .nav a[aria-current="page"] { background: var(--tint); color: var(--plum); }
+  .nav a:hover, .nav button:hover, .quiet:hover { background: #edf2fa; }
+  .nav a[aria-current="page"] { background: var(--tint); color: var(--blue); }
   .rail-profile { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
   .rail-profile a { display: flex; align-items: center; gap: 10px; }
   .mobile-header, .mobile-nav { display: none; }
   main { width: 100%; max-width: 1190px; margin: 0 auto; padding: 40px clamp(26px, 4vw, 66px) 72px; min-width: 0; }
   .page-head { margin-bottom: 26px; }
   .page-head p { color: var(--muted); margin-top: 8px; max-width: 52ch; }
-  .eyebrow { display: block; color: var(--plum); font-size: .78rem; letter-spacing: .12em; font-weight: 700; text-transform: uppercase; margin-bottom: 9px; }
+  .eyebrow { display: block; color: var(--blue); font-size: .78rem; letter-spacing: .12em; font-weight: 700; text-transform: uppercase; margin-bottom: 9px; }
   h1 { font: clamp(3.35rem, 6vw, 5.4rem)/.95 var(--serif); letter-spacing: -.04em; overflow-wrap: anywhere; }
   h2 { font: 2.1rem/1.03 var(--serif); letter-spacing: -.025em; }
   h3 { font: 1.85rem/1.05 var(--serif); letter-spacing: -.025em; }
@@ -64,12 +65,12 @@
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
   .pad { padding: 20px; }
   .button, .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid transparent; border-radius: 10px; padding: 9px 14px; font-size: .9rem; font-weight: 700; text-align: center; }
-  .button { background: var(--plum); color: white; }
-  .button:hover { background: #5a3c5e; }
-  .quiet { background: transparent; color: var(--plum); }
+  .button { background: var(--blue); color: white; }
+  .button:hover { background: #214b97; }
+  .quiet { background: transparent; color: var(--blue); }
   .outline { border-color: var(--line); }
   .button svg, .quiet svg { width: 18px; height: 18px; }
-  .avatar { --size: 42px; flex: none; width: var(--size); height: var(--size); display: inline-grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--tint); color: var(--plum); position: relative; font-size: .75rem; font-weight: 700; }
+  .avatar { --size: 42px; flex: none; width: var(--size); height: var(--size); display: inline-grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--tint); color: var(--blue); position: relative; font-size: .75rem; font-weight: 700; }
   .avatar img { position: absolute; inset: 0; }
   .avatar.small { --size: 32px; }
   .avatar.large { --size: 78px; font-size: 1.35rem; }
@@ -80,7 +81,7 @@
   .compose .prompt { flex: 1; text-align: left; padding-left: 4px; font-weight: 500; color: var(--muted); }
   .tabs { border-bottom: 1px solid var(--line); display: flex; gap: 22px; overflow-x: auto; }
   .tabs button { background: transparent; border: 0; border-bottom: 2px solid transparent; min-height: 46px; padding: 0 2px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  .tabs button[aria-pressed="true"] { border-color: var(--plum); color: var(--plum); }
+  .tabs button[aria-pressed="true"] { border-color: #ad7b19; color: var(--blue); }
   .post { overflow: hidden; }
   .post-body { padding: 18px 20px 15px; display: grid; gap: 10px; }
   .post-body p, .profile-copy, .comment p { overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -88,26 +89,26 @@
   .attribution { font-size: .89rem; min-height: 44px; }
   .attribution > div { min-width: 0; overflow-wrap: anywhere; }
   .attribution a:hover, .post-title:hover, .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .post-image { display: block; width: 100%; aspect-ratio: 2.15; overflow: hidden; background: linear-gradient(160deg, #c7a69d, #7d697e 52%, #444b5b); }
+  .post-image { display: block; width: 100%; aspect-ratio: 2.15; overflow: hidden; background: linear-gradient(160deg, #adc5eb, #426ba8 52%, #163675); }
   .post-image img { transition: transform .25s ease; }
   .post-image:hover img { transform: scale(1.025); }
   .post-actions { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 4px 10px; }
   .post-actions .quiet:last-child { margin-left: auto; }
-  .selected { background: var(--tint); }
+  .selected { background: var(--gold-light); }
   .side-card { padding: 17px; }
   .side-title { margin-bottom: 10px; }
   .group-row { display: flex; align-items: center; gap: 11px; min-height: 60px; border-top: 1px solid var(--line); }
   .group-row:hover strong { text-decoration: underline; }
   .group-mark { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 11px; background: var(--group-bg); color: var(--group-ink); font: 1.4rem/1 Georgia, serif; }
   .group-row div { min-width: 0; overflow-wrap: anywhere; }
-  .side-note { background: var(--plum); color: #fff8f0; padding: 21px; overflow: hidden; }
-  .side-note p { color: #f3e7f0; margin-top: 8px; font-size: .91rem; }
-  .side-note a { color: #ffbb96; padding: 8px 0 0; margin-top: 3px; justify-content: flex-start; }
+  .side-note { background: var(--blue); color: #fffbeb; padding: 21px; overflow: hidden; }
+  .side-note p { color: #e2ecff; margin-top: 8px; font-size: .91rem; }
+  .side-note a { color: var(--gold); padding: 8px 0 0; margin-top: 3px; justify-content: flex-start; }
   .side-note a:hover { background: transparent; color: white; }
   .group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .group-card { display: block; overflow: hidden; }
   .group-card:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
-  .group-cover, .profile-cover { position: relative; overflow: hidden; background: var(--group-bg, var(--plum)); }
+  .group-cover, .profile-cover { position: relative; overflow: hidden; background: var(--group-bg, var(--blue)); }
   .group-cover { aspect-ratio: 2.2; }
   .profile-cover { height: clamp(106px, 24vw, 230px); }
   .group-card h2, .group-card p { overflow-wrap: anywhere; }
@@ -128,20 +129,20 @@
   label, legend { font-weight: 700; }
   label { display: grid; gap: 6px; }
   label .meta { font-weight: 400; }
-  input:not([type="radio"]), textarea, select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #cfc5cb; border-radius: 9px; background: var(--surface); color: var(--ink); }
+  input:not([type="radio"]), textarea, select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #bccbe0; border-radius: 9px; background: var(--surface); color: var(--ink); }
   textarea { resize: vertical; min-height: 102px; }
   fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
   legend { margin-bottom: 7px; }
   .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .choice { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
-  .choice:has(:checked) { border-color: var(--plum); background: var(--tint); }
-  input[type="radio"] { accent-color: var(--plum); margin-top: 6px; }
+  .choice:has(:checked) { border-color: var(--blue); background: var(--tint); }
+  input[type="radio"] { accent-color: var(--blue); margin-top: 6px; }
   .empty { padding: 20px; color: var(--muted); }
   dialog { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); width: min(540px, calc(100% - 26px)); max-height: calc(100dvh - 32px); padding: 20px; overflow: auto; }
-  dialog::backdrop { background: #21172885; }
+  dialog::backdrop { background: #0d1e3c85; }
   .comment { padding: 10px 0; border-bottom: 1px solid var(--line); }
   .comment p { margin-top: 4px; }
-  .toast { position: fixed; z-index: 5; right: 22px; bottom: 22px; padding: 10px 16px; background: var(--plum); color: white; border-radius: 10px; box-shadow: 0 5px 20px #25132922; }
+  .toast { position: fixed; z-index: 5; right: 22px; bottom: 22px; padding: 10px 16px; background: var(--blue); color: white; border-radius: 10px; box-shadow: 0 5px 20px #0d1e3c22; }
   .toast:empty { display: none; }
   @media (max-width: 1100px) {
     .shell { grid-template-columns: 190px minmax(0, 1fr); }
@@ -201,10 +202,10 @@
     nina: { name: 'Nina Patel', initials: 'NP', photo: '1524504388940-b1c1722653e1', place: 'Portland, Oregon', bio: 'I grow herbs, collect recipes, and make room at the table.' }
   };
   const groups = {
-    fieldwork: { name: 'Fieldwork Studio', description: 'A small creative practice working across design, photography, and the places we live.', members: ['maya', 'leo', 'aisha'], visibility: 'Public', symbol: '✳', palette: 'rose', cover: '1470770841072-f978cf4d019e' },
-    sunday: { name: 'Sunday Table', description: 'A rotating dinner among friends, with a growing collection of recipes and stories.', members: ['maya', 'nina', 'aisha'], visibility: 'Invite only', symbol: '✿', palette: 'clay', cover: '1517248135467-4c7edcad34c4' },
-    walking: { name: 'The Walking Club', description: 'Slow walks, good company, and a record of the routes we’ve wandered together.', members: ['maya', 'leo'], visibility: 'Public', symbol: '✦', palette: 'sage', cover: '1501785888041-af3ef285b470' },
-    archive: { name: 'Neighborhood Archive', description: 'Neighbors collecting the stories and photographs that make a place feel like home.', members: ['nina', 'leo'], visibility: 'Public', symbol: '✺', palette: 'clay', cover: '1473448912268-2022ce9509d8' }
+    fieldwork: { name: 'Fieldwork Studio', description: 'A small creative practice working across design, photography, and the places we live.', members: ['maya', 'leo', 'aisha'], visibility: 'Public', symbol: '✳', palette: 'blue', cover: '1470770841072-f978cf4d019e' },
+    sunday: { name: 'Sunday Table', description: 'A rotating dinner among friends, with a growing collection of recipes and stories.', members: ['maya', 'nina', 'aisha'], visibility: 'Invite only', symbol: '✿', palette: 'gold', cover: '1517248135467-4c7edcad34c4' },
+    walking: { name: 'The Walking Club', description: 'Slow walks, good company, and a record of the routes we’ve wandered together.', members: ['maya', 'leo'], visibility: 'Public', symbol: '✦', palette: 'sky', cover: '1501785888041-af3ef285b470' },
+    archive: { name: 'Neighborhood Archive', description: 'Neighbors collecting the stories and photographs that make a place feel like home.', members: ['nina', 'leo'], visibility: 'Public', symbol: '✺', palette: 'gold', cover: '1473448912268-2022ce9509d8' }
   };
   const seedPosts = [
     { id: 'field-notes', author: 'leo', group: 'fieldwork', type: 'Project', title: 'Field notes from the first retreat', text: 'Three days by the water gave us time to sketch, cook together, and decide what we want to make next. Here’s where we landed.', image: '1470770841072-f978cf4d019e', alt: 'A cabin beside a still lake surrounded by mountains', date: 'Yesterday', count: 12, comments: [{ author: 'aisha', text: 'I’m still thinking about those sketches we made on the porch.' }] },
@@ -258,7 +259,7 @@
   const personalLink = id => id === currentUser ? '#myth' : '#person/' + id;
   const plural = (count, noun) => count + ' ' + noun + (count === 1 ? '' : 's');
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  const palettes = { rose: ['#efdce7', '#6b385a'], clay: ['#f5dfcf', '#86452e'], sage: ['#e0e9da', '#385a45'] };
+  const palettes = { blue: ['#e1eafc', '#163675'], gold: ['#f8e9b9', '#64460f'], sky: ['#dbeef9', '#17436d'] };
 
   function picture(id, alt = '', width = 900) {
     return '<img src="' + photo(id, width) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async">';
@@ -271,7 +272,7 @@
     return '<span class="avatar ' + size + '" aria-hidden="true">' + person.initials + picture(person.photo, '', 144) + '</span>';
   }
   function paletteStyle(group) {
-    const [background, ink] = palettes[group.palette];
+    const [background, ink] = palettes[group.palette] || palettes.blue;
     return '--group-bg:' + background + ';--group-ink:' + ink + ';color:' + ink;
   }
   function groupMark(group, extra = '') {
@@ -353,7 +354,7 @@
     const own = id === currentUser;
     const memberships = Object.entries(allGroups()).filter(([groupId, group]) => membersOf(groupId).includes(id) && (isMember(groupId) || group.visibility === 'Public'));
     const posts = allPosts().filter(post => post.author === id && (!post.group || isMember(post.group) || allGroups()[post.group].visibility === 'Public'));
-    return '<header class="card profile-top"><div class="profile-cover cover-art" style="color:var(--orange)"></div><div class="profile-body">' +
+    return '<header class="card profile-top"><div class="profile-cover cover-art" style="color:var(--gold)"></div><div class="profile-body">' +
       '<div class="row spread">' + avatar(id, 'large') + (own ? '<button class="button" data-action="compose" data-destination="personal">' + icon('plus') + ' New contribution</button>' : '') + '</div>' +
       '<h1>' + person.name + '</h1><p class="meta">' + person.place + '</p><p class="profile-copy">' + person.bio + '</p></div></header>' +
       '<div class="detail-grid"><section class="stack"><h2>Contributions</h2>' + listPosts(posts, 'No contributions yet.') +
@@ -491,7 +492,7 @@
       const description = requiredText(form, 'description');
       if (!description) return;
       const id = 'collective-' + newId();
-      state.groups[id] = { name, description, members: [currentUser], visibility: data.get('visibility'), symbol: '✳', palette: 'rose' };
+      state.groups[id] = { name, description, members: [currentUser], visibility: data.get('visibility'), symbol: '✳', palette: 'blue' };
       groupFilter = 'Your collectives';
       persist('Collective created.');
       location.hash = 'group/' + id;
